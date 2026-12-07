@@ -1,6 +1,7 @@
 """WoWSims WotLK native CLI runner & protojson request builder."""
 
 import json
+from copy import deepcopy
 import os
 import re
 import subprocess
@@ -124,7 +125,7 @@ DEFAULT_ENCOUNTER = {
             "name": "Raid Boss",
             "level": 83,
             "mobType": "MobTypeGiant",
-            "stats": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10643],
+            "stats": [0] * 20 + [10643],  # StatArmor in WoWSims v0.1.92 common.proto
             "minBaseDamage": 65000,
             "swingSpeed": 1.5,
         }
@@ -226,7 +227,6 @@ APL_PATH_MAP = {
     ("ROGUE", "combat"): "rogue/apls/combat_expose.apl.json",
     ("ROGUE", "subtlety"): "rogue/apls/subtlety.apl.json",
     ("SHAMAN", "elemental"): "elemental_shaman/apls/default.apl.json",
-    ("SHAMAN", "enhancement"): "enhancement_shaman/apls/default.apl.json",
     ("WARLOCK", "affliction"): "warlock/apls/affliction.apl.json",
     ("WARLOCK", "demonology"): "warlock/apls/demonology.apl.json",
     ("WARLOCK", "destruction"): "warlock/apls/destruction.apl.json",
@@ -279,6 +279,17 @@ def build_raid_sim_request(character: dict, config: dict, presets_dir: str = Non
             return preset
 
     spec_key, spec_val = SPEC_MAP.get((cls, spec), ("warrior", {"options": {}}))
+    if (cls, spec) == ("SHAMAN", "enhancement"):
+        mh = config.get("enhancementMainHand", "WindfuryWeapon")
+        rotations = {"WindfuryWeapon": "wf", "FlametongueWeapon": "ft"}
+        if mh not in rotations:
+            raise ValueError("enhancementMainHand : choisir WindfuryWeapon ou FlametongueWeapon")
+        spec_val = {"options": dict(spec_val["options"], imbueMh=mh)}
+        path = os.path.join(os.path.dirname(__file__), "rotations", f"default_{rotations[mh]}.apl.json")
+        with open(path, encoding="utf-8") as f:
+            rotation = json.load(f)
+    else:
+        rotation = load_spec_apl(cls, spec)
 
     profs = character.get("professions") or []
     prof1 = profs[0]["name"] if len(profs) >= 1 and isinstance(profs[0], dict) else "ProfessionUnknown"
@@ -294,11 +305,11 @@ def build_raid_sim_request(character: dict, config: dict, presets_dir: str = Non
         "profession1": prof1,
         "profession2": prof2,
         "buffs": DEFAULT_INDIVIDUAL_BUFFS,
-        "rotation": load_spec_apl(cls, spec),
+        "rotation": rotation,
         spec_key: spec_val,
     }
 
-    encounter = dict(DEFAULT_ENCOUNTER)
+    encounter = deepcopy(DEFAULT_ENCOUNTER)
     if config.get("duration"):
         encounter["duration"] = int(config["duration"])
 
@@ -648,6 +659,9 @@ def filter_bosses_for_class(bosses: list, player_class: str, spec: str = "") -> 
             iid = int(it.get("id", 0))
             tags = it.get("tags") or atlas_tags.get(iid, "")
             if not is_item_usable_by_class(tags, player_class, spec):
+                continue
+            if (player_class.upper(), spec.lower()) == ("SHAMAN", "enhancement") and re.search(r"#w(?:1|4|6|9|13)#", tags):
+                kept.append(it)  # Spell power contributes to Enhancement damage, even on a pure caster weapon.
                 continue
             if is_caster_spec:
                 if iid in _MELEE_ONLY_TRINKETS:

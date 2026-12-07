@@ -32,5 +32,6 @@ Backport de l'addon **SimulationCraft** pour **WoW WotLK 3.3.5a (`TOC 30300`)**,
 5. Fais un second **`/reload`** en jeu si tu veux aussi voir le classement directement dans la fenêtre `/simc drop`.
 
 ## Configuration (optionnelle)
+- Chaman Amélioration : `enhancementMainHand` dans `Tools\Droptimizer\config.json` sélectionne `WindfuryWeapon` (par défaut) ou `FlametongueWeapon` (double Langue de feu). La main gauche utilise Langue de feu. Les deux rotations proviennent de [WoWSims WotLK v0.1.92](https://github.com/wowsims/wotlk/tree/v0.1.92/ui/enhancement_shaman/apls) et sont incluses ; un preset personnel reste prioritaire.
 - `Tools\Droptimizer\config.json` : modifier `iterations` (défaut `1500`), `duration` (défaut `180` s), `fastMode`, `openBrowser`.
 - `Tools\Droptimizer\presets\<classe>_<spe>.json` : déposer un `RaidSimRequest` exporté depuis WoWLegacySims pour utiliser des buffs/rotations personnalisés.

@@ -1,0 +1,7 @@
+{
+  "iterations": 1500,
+  "duration": 180,
+  "fastMode": true,
+  "openBrowser": true,
+  "pollInterval": 1.0
+}

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+Tools/Droptimizer/bin/
+Tools/Droptimizer/apls/
+Tools/Droptimizer/report.html

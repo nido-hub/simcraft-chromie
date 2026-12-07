@@ -1,0 +1,24 @@
+## Interface: 30300
+## Title: Simulationcraft
+## IconTexture: Interface\Addons\SimulationCraft\logo
+## Notes: Constructs SimC export strings (WotLK 3.3.5a)
+## Author: Theck, navv_, seriallos
+## Version: 3.3.5a
+## OptionalDeps: Ace3, LibDBIcon-1.0, LibDataBroker-1.1
+## SavedVariables: SimulationCraftDB
+
+libs\LibStub\LibStub.lua
+libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+#@no-lib-strip@
+libs\AceAddon-3.0\AceAddon-3.0.xml
+libs\AceConsole-3.0\AceConsole-3.0.xml
+libs\AceEvent-3.0\AceEvent-3.0.xml
+libs\AceDB-3.0\AceDB-3.0.xml
+libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+#@end-no-lib-strip@
+
+extras.lua
+core.lua
+wowsims_export.lua
+droptimizer.lua
